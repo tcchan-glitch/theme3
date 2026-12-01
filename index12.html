@@ -1,0 +1,503 @@
+<title>中文詞語學習寶</title>
+    <style>
+        /* 修正：將原本誤植的 '-' 改為全域選擇器 '*' */
+        * { 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+            font-family: "Kaiti TC", "STKaiti", "DFKai-SB", "BiauKai", "標楷體", serif;
+            background-color: #FFF;
+            color: #000;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; 
+            font-weight: normal;
+            user-select: none;
+        }
+
+        /* 頂部導覽列 */
+        header {
+            background-color: #000;
+            color: #FFF;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            flex-shrink: 0;
+        }
+
+        .header-btn {
+            background-color: #6C757D;
+            color: white;
+            border: 2px solid #FFF;
+            padding: 10px 24px;
+            font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+        .header-btn:active {
+            transform: scale(0.96);
+            background-color: #5A6268;
+        }
+
+        /* 課文選擇首頁 */
+        #lesson-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 20px;
+            gap: 25px;
+            background-color: #FAFAFA;
+        }
+
+        .lesson-title-main {
+            font-size: clamp(2.5rem, 5vw, 3.8rem);
+            margin: 0 0 10px 0;
+            text-align: center;
+        }
+
+        .lesson-btn {
+            background-color: #FFF;
+            border: 6px solid #000;
+            border-radius: 24px;
+            padding: 25px 40px;
+            font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s, transform 0.1s;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 6px 0 #000;
+        }
+        .lesson-btn:active { 
+            background-color: #E0E0E0; 
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #000;
+        }
+
+        /* 詞語網格主頁面 */
+        #main-page {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        #grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            padding: 25px;
+            padding-bottom: 60px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .word-card {
+            background-color: #FFF;
+            border: 4px solid #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 15px;
+            cursor: pointer;
+            border-radius: 20px;
+            transition: transform 0.1s, background-color 0.2s;
+            box-shadow: 0 4px 0 #000;
+        }
+
+        .word-card:active { 
+            background-color: #F0F0F0; 
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #000;
+        }
+
+        .word-card img {
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+            margin-bottom: 12px;
+        }
+
+        .word-card img.img-hidden {
+            display: none;
+        }
+
+        .word-card span { 
+            font-size: clamp(2.5rem, 4vw, 3.2rem); 
+            line-height: 1.2;
+        }
+
+        /* 單字放大檢視彈窗 */
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #FFF;
+            z-index: 100;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #overlay-img { 
+            max-width: 50%; 
+            max-height: 35vh; 
+            margin-bottom: 15px; 
+            object-fit: contain; 
+        }
+        
+        #overlay-text { 
+            font-size: clamp(12vh, 18vw, 22vh); 
+            line-height: 1.1; 
+            margin-bottom: 30px; 
+            text-align: center;
+        } 
+
+        .btn-group { 
+            display: flex; 
+            gap: 15px; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .action-btn {
+            padding: 18px 30px;
+            font-size: clamp(1.5rem, 2.5vw, 2rem);
+            border-radius: 16px;
+            border: 4px solid #000;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #000;
+            transition: transform 0.1s;
+        }
+        .action-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #000;
+        }
+
+        #read-again-btn { background-color: #007BFF; color: white; }
+        #small-challenge-btn { background-color: #28A745; color: white; }
+        #big-challenge-btn { background-color: #FF8C00; color: white; }
+        #overlay-back-btn { background-color: #6C757D; color: white; }
+
+        /* 挑戰測驗介面 */
+        #quiz-container {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #FFF;
+            z-index: 200;
+            flex-direction: column;
+        }
+
+        .quiz-header {
+            height: 13vh;
+            min-height: 70px;
+            padding: 0 25px;
+            background: #F4F4F4;
+            border-bottom: 4px solid #000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #quiz-question-text {
+            font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+        }
+
+        .quiz-layout { 
+            display: flex; 
+            height: 87vh; 
+            padding: 20px; 
+            gap: 20px;
+        }
+
+        .quiz-choice {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center;
+            border: 10px solid #000;
+            border-radius: 30px;
+            cursor: pointer;
+            overflow: hidden; 
+            padding: 15px;
+            background-color: #FFF;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+        }
+
+        .quiz-choice:active {
+            transform: scale(0.98);
+        }
+
+        .quiz-choice img { 
+            max-width: 85%; 
+            height: 40%; 
+            object-fit: contain; 
+            margin-bottom: 2vh; 
+        }
+
+        .correct-flash { background-color: #D4EDDA !important; border-color: #28A745 !important; }
+        .wrong-flash { background-color: #F8D7DA !important; border-color: #DC3545 !important; }
+
+        /* 手機直式螢幕適配 */
+        @media (max-width: 650px) {
+            .quiz-layout {
+                flex-direction: column;
+            }
+            .quiz-choice {
+                border-width: 6px;
+                border-radius: 20px;
+            }
+            .quiz-choice img {
+                height: 35%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 課文選擇頁面 -->
+    <div id="lesson-page" style="display: none;">
+        <h1 class="lesson-title-main">📚 請選擇課文</h1>
+        <button class="lesson-btn" onclick="loadLesson('arrow')">🏹 草船借箭</button>
+        <button class="lesson-btn" onclick="loadLesson('tiger')">🐯 武松打虎</button>
+        <button class="lesson-btn" onclick="loadLesson('chimelong')">🐼 廣州長隆開心之旅</button>
+    </div>
+
+    <!-- 詞語列表主頁面 -->
+    <div id="main-page" style="display: flex;">
+        <header>
+            <span id="lesson-title">草船借箭</span>
+            <button class="header-btn" onclick="showLessons()">返回目錄</button>
+        </header>
+        <div id="grid-container"></div>
+    </div>
+
+    <!-- 單字大字卡與挑戰選擇彈窗 -->
+    <div id="overlay">
+        <img id="overlay-img" src="" alt="" onerror="this.style.display='none'">
+        <div id="overlay-text"></div>
+        <div class="btn-group">
+            <button id="overlay-back-btn" class="action-btn" onclick="closeOverlay()">返回</button>
+            <button id="read-again-btn" class="action-btn" onclick="speak(targetWord)">🔊 讀多次</button>
+            <button id="small-challenge-btn" class="action-btn" onclick="startQuiz('small')">🖼️ 小挑戰(有圖)</button>
+            <button id="big-challenge-btn" class="action-btn" onclick="startQuiz('big')">📝 大挑戰(無圖)</button>
+        </div>
+    </div>
+
+    <!-- 二選一挑戰測驗頁面 -->
+    <div id="quiz-container">
+        <div class="quiz-header">
+            <span id="quiz-question-text">請找出：</span>
+            <button class="action-btn" style="font-size: 1.4rem; padding: 10px 20px; background: #6C757D; color: white;" onclick="closeQuiz()">返回</button>
+        </div>
+        <div class="quiz-layout">
+            <div id="opt-left" class="quiz-choice" onclick="checkAnswer('left')"></div>
+            <div id="opt-right" class="quiz-choice" onclick="checkAnswer('right')"></div>
+        </div>
+    </div>
+
+    <script>
+        // 課文詞庫資料
+        const lessonsData = {
+            "arrow": {
+                title: "草船借箭",
+                words: [
+                    { word: "艱難", img: "difficult.jpg" },
+                    { word: "收集", img: "collect.jpg" },
+                    { word: "冷靜", img: "claim.jpg" },
+                    { word: "慌張", img: "shock.png" },
+                    { word: "精彩", img: "thumbup.jpg" },
+                    { word: "大霧", img: "Mo.jpg" },
+                    { word: "射箭", img: "jin.jpeg" },
+                    { word: "一本", img: "book.jpg" },
+                    { word: "一艘", img: "ship.jpeg" },
+                    { word: "一枝", img: "stick.jpg" },
+                    { word: "一位", img: "person.jpg" }
+                ]
+            },
+            "tiger": {
+                title: "武松打虎",
+                words: [
+                    { word: "勇敢", img: "brave.webp" },
+                    { word: "精彩", img: "clap.webp" },
+                    { word: "危險", img: "danger.jpg" },
+                    { word: "樹林", img: "forest.jpg" },
+                    { word: "高興", img: "happy.png" },
+                    { word: "求助", img: "help.png" },
+                    { word: "打敗", img: "lose.webp" },
+                    { word: "老虎", img: "tiger.jpg" }
+                ]
+            },
+            "chimelong": {
+                title: "廣州長隆開心之旅",
+                words: [
+                    { word: "竹子", img: "bamboo.png" },
+                    { word: "舒適", img: "comfort.png" },
+                    { word: "長頸鹿", img: "giraffe.jpg" },
+                    { word: "樹葉", img: "leaf.png" },
+                    { word: "熊貓", img: "panda.jpg" },
+                    { word: "乳豬", img: "roast suckling pig.jpg" },
+                    { word: "乳鴿", img: "squab.jpg" },
+                    { word: "疲倦", img: "tried.jpg" },
+                    { word: "收拾", img: "tidy up.jpg" }
+                ]
+            }
+        };
+
+        let currentWords = [];
+        let targetWord = "";
+        let targetImg = "";
+        let isAnswering = false; // 防止連點重複觸發
+        const synth = window.speechSynthesis;
+
+        // 粵語語音朗讀函式
+        function speak(text) {
+            if (!synth) return;
+            synth.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'zh-HK';
+            utter.rate = 0.65; // 適合學習者的清晰語速
+            synth.speak(utter);
+        }
+
+        // 顯示課文目錄
+        function showLessons() {
+            document.getElementById('main-page').style.display = 'none';
+            document.getElementById('lesson-page').style.display = 'flex';
+        }
+
+        // 載入指定課文詞語卡片
+        function loadLesson(lessonKey) {
+            const lesson = lessonsData[lessonKey];
+            if (!lesson) return;
+            currentWords = lesson.words;
+            
+            document.getElementById('lesson-title').innerText = lesson.title;
+            const grid = document.getElementById('grid-container');
+            grid.innerHTML = ''; 
+
+            currentWords.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'word-card';
+                // 修正：補上反引號 ` ` 讓模板字串正常運作，並加入圖片載入失敗時隱藏的處理
+                div.innerHTML = `<img src="${item.img}" alt="${item.word}" onerror="this.classList.add('img-hidden')"><span>${item.word}</span>`;
+                div.onclick = () => {
+                    targetWord = item.word;
+                    targetImg = item.img;
+                    const overlayImg = document.getElementById('overlay-img');
+                    overlayImg.style.display = 'block';
+                    overlayImg.src = item.img;
+                    document.getElementById('overlay-text').innerText = item.word;
+                    document.getElementById('overlay').style.display = 'flex';
+                    speak(item.word);
+                };
+                grid.appendChild(div);
+            });
+
+            document.getElementById('lesson-page').style.display = 'none';
+            document.getElementById('main-page').style.display = 'flex';
+        }
+
+        function closeOverlay() { 
+            document.getElementById('overlay').style.display = 'none'; 
+        }
+        
+        function closeQuiz() { 
+            document.getElementById('quiz-container').style.display = 'none'; 
+        }
+
+        // 開始挑戰測驗
+        function startQuiz(mode) {
+            isAnswering = false;
+            document.getElementById('quiz-container').style.display = 'flex';
+            
+            // 隨機挑選一個干擾選項（確保與目標詞語不同）
+            let wrongItem = currentWords[Math.floor(Math.random() * currentWords.length)];
+            while (wrongItem.word === targetWord && currentWords.length > 1) {
+                wrongItem = currentWords[Math.floor(Math.random() * currentWords.length)];
+            }
+
+            const isTargetLeft = Math.random() > 0.5;
+            const leftEl = document.getElementById('opt-left');
+            const rightEl = document.getElementById('opt-right');
+
+            const left = isTargetLeft ? {w: targetWord, i: targetImg} : {w: wrongItem.word, i: wrongItem.img};
+            const right = isTargetLeft ? {w: wrongItem.word, i: wrongItem.img} : {w: targetWord, i: targetImg};
+
+            // 根據字數與模式動態計算最適字體大小
+            function getOptimalFontSize(word) {
+                const charCount = word.length || 2;
+                const isMobile = window.innerWidth <= 650;
+                const maxVw = isMobile ? 70 : 38; 
+                const vwSize = maxVw / charCount; 
+                const maxVh = mode === 'small' ? (isMobile ? 16 : 30) : (isMobile ? 25 : 50);
+                // 修正：補上反引號 ` `
+                return `min(${vwSize}vw, ${maxVh}vh)`;
+            }
+
+            const leftFontSize = getOptimalFontSize(left.w);
+            const rightFontSize = getOptimalFontSize(right.w);
+
+            // 修正：補上反引號 ` `
+            if (mode === 'small') {
+                leftEl.innerHTML = `<img src="${left.i}" alt="${left.w}" onerror="this.style.display='none'"><span style="font-size: ${leftFontSize}; line-height: 1.1; white-space: nowrap;">${left.w}</span>`;
+                rightEl.innerHTML = `<img src="${right.i}" alt="${right.w}" onerror="this.style.display='none'"><span style="font-size: ${rightFontSize}; line-height: 1.1; white-space: nowrap;">${right.w}</span>`;
+            } else {
+                leftEl.innerHTML = `<span style="font-size: ${leftFontSize}; line-height: 1.1; white-space: nowrap;">${left.w}</span>`;
+                rightEl.innerHTML = `<span style="font-size: ${rightFontSize}; line-height: 1.1; white-space: nowrap;">${right.w}</span>`;
+            }
+            
+            leftEl.className = 'quiz-choice';
+            rightEl.className = 'quiz-choice';
+            document.getElementById('quiz-question-text').innerText = `請點選「${targetWord}」`;
+            speak(`找出${targetWord}`);
+        }
+
+        // 檢查答題結果
+        function checkAnswer(side) {
+            if (isAnswering) return;
+            const selectedEl = document.getElementById(side === 'left' ? 'opt-left' : 'opt-right');
+            const selectedText = selectedEl.querySelector('span').innerText;
+
+            if (selectedText === targetWord) {
+                isAnswering = true;
+                speak("答對了");
+                selectedEl.classList.add('correct-flash');
+                setTimeout(() => {
+                    closeQuiz();
+                    closeOverlay();
+                    isAnswering = false;
+                }, 1500);
+            } else {
+                speak("不對，請找出" + targetWord);
+                selectedEl.classList.add('wrong-flash');
+                setTimeout(() => selectedEl.classList.remove('wrong-flash'), 800);
+            }
+        }
+
+        // 網頁載入後預設開啟「草船借箭」
+        window.onload = function() {
+            loadLesson('arrow');
+        };
+    </script>
+</body>
+</html>
